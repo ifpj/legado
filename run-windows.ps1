@@ -10,7 +10,8 @@ param(
 $ErrorActionPreference = 'Stop'
 $taskProject = $PSScriptRoot
 $taskRuntime = Join-Path $taskProject 'runtime'
-$taskBinary = Join-Path $taskProject 'target\release\fanqie-relay.exe'
+$taskTarget = Join-Path $taskProject 'target'
+$taskBinary = Join-Path $taskTarget 'release\fanqie-relay.exe'
 $taskPidFile = Join-Path $taskRuntime 'windows.pid'
 if (Test-Path -LiteralPath $taskPidFile) {
     $taskOldPid = [int](Get-Content -LiteralPath $taskPidFile -Raw)
@@ -40,8 +41,8 @@ if ($Build -or $Test -or -not (Test-Path -LiteralPath $taskBinary)) {
     try {
         & cargo fmt
         if ($LASTEXITCODE -ne 0) { throw 'Rust formatting failed.' }
-        if ($Test) { & cargo test; if ($LASTEXITCODE -ne 0) { throw 'Rust tests failed.' } }
-        & cargo build --release
+        if ($Test) { & cargo test --locked --target-dir $taskTarget; if ($LASTEXITCODE -ne 0) { throw 'Rust tests failed.' } }
+        & cargo build --release --locked --target-dir $taskTarget
         if ($LASTEXITCODE -ne 0) { throw 'Windows release build failed.' }
     } finally { Pop-Location }
 }
