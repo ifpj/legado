@@ -243,6 +243,7 @@ impl Api {
             ("app_name", "novelapp"),
             ("version_code", "73932"),
             ("update_version_code", "73932"),
+            ("manifest_version_code", "73932"),
             ("version_name", "7.3.9.32"),
             ("device_platform", "android"),
             ("os", "android"),
@@ -763,6 +764,35 @@ fn matching_key(device: &Device, response: &Value) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn reader_requests_keep_manifest_version_and_the_real_device_profile() {
+        let api = Api {
+            client: Client::new(),
+            device: Device {
+                device_id: "1234567890123456789".into(),
+                device_type: "Redmi Note 10 5G".into(),
+                device_brand: "Redmi".into(),
+                ..Default::default()
+            },
+            account: None,
+            os_version: "13".into(),
+            metrics: Default::default(),
+            traces: vec![],
+        };
+        for path in [
+            "/reading/reader/full/v",
+            "/reading/reader/batch_full/v",
+            "/reading/crypt/registerkey",
+        ] {
+            let url =
+                url::Url::parse(&api.url("https://reading.snssdk.com", path, vec![])).unwrap();
+            let query: std::collections::HashMap<_, _> = url.query_pairs().collect();
+            assert_eq!(query["manifest_version_code"], query["version_code"]);
+            assert_eq!(query["update_version_code"], query["version_code"]);
+            assert_eq!(query["device_type"], "Redmi Note 10 5G");
+            assert_eq!(query["os_version"], "13");
+        }
+    }
     #[test]
     fn native_batch_keeps_plaintext_order_and_missing_for_fallback() {
         let mut data = json!({"requested":3,"returned":2,"chapters":[

@@ -1,5 +1,6 @@
 // Protocol port of the retained GPL-3.0 Fanqie source, originally based on
 // https://github.com/naiyQAQ/fanqie-assistant . No original APK runtime is used.
+// Reader schema reference: naiyQAQ/fanqie-assistant commit abe404e092d7b43c835926d097a2ee41b0512118.
 use aes::cipher::{BlockDecryptMut, BlockEncryptMut, KeyIvInit, block_padding::Pkcs7};
 use anyhow::{Result, anyhow, ensure};
 use base64::{Engine, engine::general_purpose::STANDARD};
@@ -150,21 +151,30 @@ pub fn sign_fixed(
     p.var(12, timestamp.wrapping_mul(2));
     p.bytes(13, &body_hash[..6]);
     p.bytes(14, &query_hash[..6]);
+    // Keep the current Argus schema and the same device profile as the URL.
+    // Legacy fixed NX551J fields are rejected by the reader gateway with 110
+    // or an empty HTTP 200 response, even when key registration succeeds.
+    p.var(20, 738);
     let mut sub = Proto::default();
-    sub.var(1, 1);
-    sub.var(2, 1);
-    sub.var(3, 1);
-    sub.var(7, 3348294860);
-    p.bytes(15, &sub.0);
-    p.text(16, "");
-    p.text(20, "none");
-    p.var(21, 738);
-    let mut sub = Proto::default();
-    sub.text(1, "NX551J");
-    sub.var(2, 8196);
-    sub.var(4, 2162219008);
+    sub.text(
+        1,
+        params
+            .get("device_type")
+            .filter(|v| !v.is_empty())
+            .map(String::as_str)
+            .unwrap_or("P30"),
+    );
+    sub.text(
+        2,
+        params
+            .get("os_version")
+            .filter(|v| !v.is_empty())
+            .map(String::as_str)
+            .unwrap_or("10"),
+    );
+    sub.text(3, "googleplay");
+    sub.var(4, 1342177280);
     p.bytes(23, &sub.0);
-    p.var(25, 2);
     let mut key_input = SIGN_KEY.to_vec();
     key_input.extend_from_slice(&[242, 129, 97, 111]);
     key_input.extend_from_slice(&SIGN_KEY);
@@ -217,7 +227,7 @@ pub fn sign(query: &str, body: Option<&str>, now_ms: u64) -> Result<BTreeMap<Str
 mod tests {
     use super::*;
     #[test]
-    fn matches_original_source_vectors() {
+    fn matches_current_upstream_signature_vectors() {
         let vectors: serde_json::Value =
             serde_json::from_str(include_str!("../tests/signature-vectors.json")).unwrap();
         for v in vectors.as_array().unwrap() {

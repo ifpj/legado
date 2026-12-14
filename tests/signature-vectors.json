@@ -11,11 +11,12 @@
       4
     ],
     "expected": {
-      "x-argus": "8oG1GzXRCYFxRHbO9/LI7M+nXbi8pQS89TwD6CpCJChU0AVEh3CIe2jMYzfeEPPf8YgmO7T7hcERGY/pM4cHbzbzSuRmwcdj3Z5f/5FNBjNmBGJF5iHYGMBLMkGYtsRWmMQllCEBR4tGnzmJZrqkq6fgX8DPrJHpSfLmYgUvsviR4B34RplOtlDN7QfGBCuvpH5TdAcKyeFtUEcDpV61gNhKUsYMXXpOMzQ/23F57sYv1rpVAnFh9cRQolXaMya3SmTnSMccu/CI7FFxX+ARYfmf",
+      "x-argus": "8oESnNHJJrobPRPhaZw21CCftiWizPSIHV+wBxyLHfWXl8axrgfSkl+xdnaQB3rputxgYUwTo8bkkMktz5hxlHiaDHyumYONMPO6gGvzC+ycfvgAieONAv3giw+w6tRTFLXxjd02kM5XZPpJkr7BzElIPmQrWgJHef424by6K3wAil/2IYHtYi7zCmirIn55BiHVV5l2jMs/oxml4v4uL5e25syidjYKeBzAHr28lgSQXdE3+u03G+ZqUcg2K2H0Ej0=",
       "x-ladon": "AQIDBEgKhI10ply8SWm5cfVcpEWbuge4sBwUJsyHVivhtMsH",
       "x-khronos": "1791302400",
       "x-ss-req-ticket": "1791302400000"
-    }
+    },
+    "reference": "naiyQAQ/fanqie-assistant@abe404e092d7b43c835926d097a2ee41b0512118"
   },
   {
     "query": "book_id=6883748331202284558&device_id=998877665544332211&version_name=7.3.9.32",
@@ -29,11 +30,50 @@
       111
     ],
     "expected": {
-      "x-argus": "8oEOJVdob+G/gGROki4+AIxcKSzoGhoNl5ZSQYs+qF4aneThqFMykLJkwN4bKbaajvugS9dXMQDOfq6dWt6fQE4T7Lkoo9lo3V5wdxDGN6dYNxuqFU/A18keKsZ8kdRCrDPN8qv+Nz2rSPj6StbQbiUzYp3/htQVFy5onIjjhds1FBMtQWSpWUDRzVUAEdIt1JV2jsCxVIGeDlUgebainmv83IrtpuShwq/sz3eLFm1dBq4dvoTUHyk7/iocbIc4xK8l/LDJpt9JYOxMtsqYAHJl",
+      "x-argus": "8oGTeiygp/dAcdxv8CWSbbed+U8orij/xpJ1evDtYwqVjvpG+fdi+vuYqtB/wG9/GVImQzJse7l5+Bzmx/1ytQYi9nT9SWe3XaSf9G5eB4tczxh9uzH0HptH5Yi3xlQafwWE1QmuZYLvNMqSFrX/lIZQCbiBnlzaJdgG7AQWJXP6uDJAimrw+wg8O16d3KxOBYZTg7rKPeJsvSgoFXJJTo1yS6tmgYo9JfJuWCu7mCW1NSD9rZ2dxBp2wSaDcdsfNXE=",
       "x-ladon": "8oFhb5klzsMDZPOXnrCaan3Py8oV5XRH3P7mLefh1RuRbDQQ",
       "x-khronos": "1791302400",
       "x-ss-req-ticket": "1791302400123",
       "X-SS-STUB": "ce123a859f866ae562614e565718ea1b"
-    }
+    },
+    "reference": "naiyQAQ/fanqie-assistant@abe404e092d7b43c835926d097a2ee41b0512118"
+  },
+  {
+    "query": "device_id=1234567890123456789&version_name=7.3.9.32&device_type=Redmi%20Note%2010%205G&os_version=13&aid=1967",
+    "body": null,
+    "now": 1797275720000,
+    "random": 305419896,
+    "ladonRandom": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "expected": {
+      "x-argus": "8oEcrtbmMr+aNMfsrF8ja9eLMbVwpiDDV+VzZQwZjFD/rSP7rHe2pkCzdJgRMJokA1FbmJhcWcfXzlDpteYxkcdehhABc+jdQIP1RSYffMlSyA8jd4I7nFAkauk4sRxBMJQd0oYfHfwmHVlm+Y0/f/fbzmTJI57eVjpBswgMLNaIBHxgVBu8nmamsSYC6f9RJ+3xXnUtTN6tJDJ6AiAmaDHROc8eLmB4G8OxqX3ZIB7o4wxquzzedQPvrEvkp2+WOJpyDmWDccHp7AAP4ViqVt69",
+      "x-ladon": "AQIDBClVf2CjWLesBsH6Hz9UaWebuge4sBwUJsyHVivhtMsH",
+      "x-khronos": "1797275720",
+      "x-ss-req-ticket": "1797275720000"
+    },
+    "reference": "naiyQAQ/fanqie-assistant@abe404e092d7b43c835926d097a2ee41b0512118"
+  },
+  {
+    "query": "device_id=1234567890123456789&version_name=7.3.9.32&device_type=&os_version=&aid=1967",
+    "body": null,
+    "now": 1797275720000,
+    "random": 305419896,
+    "ladonRandom": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "expected": {
+      "x-argus": "8oESnNHJJrobPRPhaZw21CCftiWizPSIHV+wBxyLHfWXl0OOSBKIRuaurPdbDhvpcT6tPpBrvkAhzQjullAeMFB7KVAYKDQwgUFXLaeEjJhVMENnVtYp64yn76XC/v2fn99Je0YVvKzTGz5kx9nNCewK+0xoarjZ8dkGpjHhn2fNNydnyxG3T/wOdpksOOu8YU3iPGAR831m829yVNt5D4pwZ4mUK303+NPLJIge1mIRwkt82yjgHgu6u278+cb1weQ=",
+      "x-ladon": "AQIDBClVf2CjWLesBsH6Hz9UaWebuge4sBwUJsyHVivhtMsH",
+      "x-khronos": "1797275720",
+      "x-ss-req-ticket": "1797275720000"
+    },
+    "reference": "naiyQAQ/fanqie-assistant@abe404e092d7b43c835926d097a2ee41b0512118"
   }
 ]
