@@ -109,6 +109,25 @@ impl std::fmt::Display for EmptyUpstream {
     }
 }
 impl std::error::Error for EmptyUpstream {}
+#[derive(Debug)]
+struct BusinessUpstream {
+    code: u64,
+    message: String,
+}
+impl std::fmt::Display for BusinessUpstream {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "番茄接口 {}：{}", self.code, self.message)
+    }
+}
+impl std::error::Error for BusinessUpstream {}
+fn is_reader_key_error(error: &anyhow::Error) -> bool {
+    error
+        .downcast_ref::<BusinessUpstream>()
+        .is_some_and(|error| error.code == 110)
+}
+fn should_retry_reader(error: &anyhow::Error, attempt: usize) -> bool {
+    attempt < 2 && (error.is::<EmptyUpstream>() || is_reader_key_error(error))
+}
 pub fn encode_query(params: &[(String, String)]) -> String {
     fn encode(s: &str) -> String {
         let mut out = String::new();
@@ -412,10 +431,18 @@ impl Api {
             {
                 continue;
             }
+            let code = response
+                .get("code")
+                .and_then(|value| model::string(value).parse::<f64>().ok());
+            if code == Some(110.0) {
+                let error = BusinessUpstream {
+                    code: 110,
+                    message: model::s(&response, "message"),
+                };
+                return Err(error.into());
+            }
             ensure!(
-                response
-                    .get("code")
-                    .is_some_and(|n| model::string(n).parse::<f64>().ok() == Some(0.0)),
+                code == Some(0.0),
                 "番茄接口 {}：{}",
                 model::s(&response, "code"),
                 model::s(&response, "message")
@@ -480,8 +507,10 @@ impl Api {
         let mut renew_key = false;
         for attempt in 0..3 {
             if let Err(error) = self.register_key(renew_key).await {
-                if error.is::<EmptyUpstream>() && attempt < 2 {
-                    self.register().await?;
+                if should_retry_reader(&error, attempt) {
+                    if error.is::<EmptyUpstream>() || attempt == 1 {
+                        self.register().await?;
+                    }
                     renew_key = true;
                     continue;
                 }
@@ -501,7 +530,7 @@ impl Api {
                 .await;
             let result = match response {
                 Ok(v) => v,
-                Err(error) if error.is::<EmptyUpstream>() && attempt < 2 => {
+                Err(error) if should_retry_reader(&error, attempt) => {
                     // Re-register a key first; replacing the device for every
                     // downloaded chapter creates an upstream registration storm.
                     if attempt == 1 {
@@ -851,5 +880,17 @@ mod tests {
         };
         assert!(matching_key(&device, &json!({"key_version":12})));
         assert!(!matching_key(&device, &json!({"key_version":13})));
+    }
+    #[test]
+    fn reader_key_errors_are_retryable_only_twice() {
+        let error = anyhow!(BusinessUpstream {
+            code: 110,
+            message: "ERROR".into(),
+        });
+        assert!(is_reader_key_error(&error));
+        assert!(should_retry_reader(&error, 0));
+        assert!(should_retry_reader(&error, 1));
+        assert!(!should_retry_reader(&error, 2));
+        assert!(!is_reader_key_error(&anyhow!("番茄章节不可读")));
     }
 }
